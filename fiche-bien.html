@@ -280,7 +280,7 @@
 
     function pickIframeUrl(body) {
       if (!body || typeof body !== "object") return "";
-      var url = body.iframeUrl || body.iframe_url || "";
+      var url = body.response_url || body.iframeUrl || body.iframe_url || "";
       if (typeof url !== "string") return "";
       if (url.indexOf("https://") !== 0 && url.indexOf("http://") !== 0) return "";
       return url;
@@ -341,13 +341,15 @@
         body: result.body,
         sent: payload
       }, null, 2);
-      if (iframeUrl) {
+      if (result.body && result.body.status === "error") {
+        setStatus(result.body.message || "Estimation impossible.", "bad");
+      } else if (iframeUrl) {
         showIframe(iframeUrl);
         setStatus("Estimation ouverte.", "ok");
       } else if (result.mode === "opaque") {
-        setStatus("Réponse illisible. Autorise CORS sur le webhook pour renvoyer iframeUrl.", "warn");
+        setStatus("Réponse illisible. Autorise CORS sur le webhook pour lire la réponse.", "warn");
       } else if (result.ok) {
-        setStatus("Le webhook a répondu, sans URL d'iframe.", "warn");
+        setStatus("Le webhook a répondu, sans URL de dossier.", "warn");
       } else {
         setStatus("Le webhook n'a pas répondu (" + result.status + ").", "bad");
       }
